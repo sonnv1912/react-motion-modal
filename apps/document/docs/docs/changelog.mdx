@@ -10,6 +10,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- Slide presets no longer look clipped when a dialog sits away from the edge it
+  slides from, and sliding up from the bottom no longer flashes a scrollbar that
+  reflows the content.
+- The backdrop blur now fades in and out with the backdrop instead of snapping.
+- Opening a modal whose enter motion starts transparent now focuses its first
+  control instead of the dialog box.
+- Locking body scroll no longer shifts the page sideways when the scrollbar
+  takes up space, and the viewport no longer resizes under a modal that is
+  still animating out.
+
+### Changed
+
+- Body scroll now stays locked until the last exit animation finishes, instead
+  of being released as soon as the stack empties.
+- While locked, the root element is padded by the width of the hidden
+  scrollbar.
+- `motion.content` now animates the dialog box (`.react-motion-modal__body`),
+  including any background or padding applied to it. The
+  `.react-motion-modal__content` wrapper is no longer animated.
+- `blur` is applied to the backdrop element rather than the modal root.
+- Centered positions use the CSS `translate` property (Chrome 104, Firefox 72,
+  Safari 14.1 or newer) so `transform` stays free for motion. Styles that reset
+  centering with `transform: none` need `translate: none` instead.
+- The modal root clips its overflow, so content positioned outside the root is
+  no longer visible.
+
 ## 2.0.2 · 2026-10-23
 
 ### Fixed

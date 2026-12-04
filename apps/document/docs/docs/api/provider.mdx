@@ -53,8 +53,14 @@ An optional portal target. It defaults to `document.body`.
 - Focus moves into the top dialog on open, and closing a layer restores the
   exact element that was focused before it opened (for example the trigger of
   the last modal) whenever that element is still in the document.
-- Body scroll is locked while the stack is non-empty. The inline `overflow`
-  value seen on the first lock is restored once the last lock releases.
+- Body scroll is locked from the first modal until the last exit animation
+  finishes. The inline `overflow` value seen on the first lock is restored once
+  the last lock releases.
+- When hiding the scrollbar frees width, the root element receives matching
+  `padding-right` so the page does not shift. `position: fixed` elements of your
+  own are not affected by that padding; reserving the gutter with
+  `html { scrollbar-gutter: stable }` keeps them still too, at the cost of the
+  backdrop not covering that gutter.
 - Browser Back and Forward navigation cancels the full stack with
   `programmatic`.
 - Unmounting the last provider cancels pending operations with

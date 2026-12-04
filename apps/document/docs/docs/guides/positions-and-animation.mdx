@@ -56,4 +56,10 @@ modals.open(
 The renderer automatically replaces transforms with a short opacity-only
 transition when the user prefers reduced motion.
 
-`MODAL_POSITIONS` remains available for explicit placement overrides.
+`motion.content` animates the whole dialog box, so its background and padding
+travel with your component.
+
+`MODAL_POSITIONS` remains available for explicit placement overrides. When you
+override the position of a slide preset, keep the dialog touching the edge it
+slides from: a drawer belongs on a left or right position, a sheet on a top or
+bottom one.

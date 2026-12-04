@@ -43,5 +43,7 @@ function ConfirmModal(props: ModalRenderProps<ConfirmInput, boolean>) {
 - Use `body` for viewport spacing and container constraints.
 - Put the actual surface, typography, and controls in the modal component.
 
-The body wrapper scrolls vertically when content exceeds the viewport and hides
-horizontal overflow caused by off-screen motion.
+The body wrapper is the dialog box: it receives the content motion, scrolls
+vertically when content exceeds the viewport, and hides horizontal overflow.
+Centered positions are placed with the CSS `translate` property, leaving
+`transform` to motion. The modal root clips anything outside its bounds.
