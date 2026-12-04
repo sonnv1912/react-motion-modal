@@ -3,9 +3,59 @@ import {
    appendLabEvent,
    formatLabOutcome,
    getRecommendedPosition,
+   isPositionSupported,
+   POSITION_OPTIONS,
 } from './modal-lab.model';
 
 describe('Modal Lab model', () => {
+   it.each([
+      [
+         'dialog',
+         [
+            'top-left',
+            'top-center',
+            'top-right',
+            'left',
+            'center',
+            'right',
+            'bottom-left',
+            'bottom-center',
+            'bottom-right',
+         ],
+      ],
+      [
+         'drawer',
+         [
+            'top-left',
+            'top-right',
+            'left',
+            'right',
+            'bottom-left',
+            'bottom-right',
+         ],
+      ],
+      [
+         'sheet',
+         [
+            'top-left',
+            'top-center',
+            'top-right',
+            'bottom-left',
+            'bottom-center',
+            'bottom-right',
+         ],
+      ],
+   ] as const)(
+      'offers only positions that touch the %s motion edge',
+      (preset, positions) => {
+         expect(
+            POSITION_OPTIONS.map((option) => option.value).filter((position) =>
+               isPositionSupported(preset, position),
+            ),
+         ).toEqual(positions);
+      },
+   );
+
    it.each([
       ['dialog', 'center'],
       ['drawer', 'right'],

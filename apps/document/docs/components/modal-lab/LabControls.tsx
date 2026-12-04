@@ -1,5 +1,6 @@
 import type { ModalPolicy, ModalPosition } from 'react-motion-modal';
 import {
+   isPositionSupported,
    type LabPreset,
    type LabScenario,
    POLICY_OPTIONS,
@@ -100,19 +101,28 @@ export const LabControls = ({
       <fieldset className='modal-lab-fieldset'>
          <legend>Position</legend>
          <div className='modal-lab-position-grid'>
-            {POSITION_OPTIONS.map((option) => (
-               <button
-                  key={option.value}
-                  type='button'
-                  title={option.label}
-                  aria-label={option.label}
-                  data-active={position === option.value}
-                  aria-pressed={position === option.value}
-                  onClick={() => onPositionChange(option.value)}
-               >
-                  <span aria-hidden='true'>{option.symbol}</span>
-               </button>
-            ))}
+            {POSITION_OPTIONS.map((option) => {
+               const supported = isPositionSupported(preset, option.value);
+
+               return (
+                  <button
+                     key={option.value}
+                     type='button'
+                     title={
+                        supported
+                           ? option.label
+                           : `${option.label} · not available for ${preset}`
+                     }
+                     aria-label={option.label}
+                     data-active={position === option.value}
+                     aria-pressed={position === option.value}
+                     disabled={!supported}
+                     onClick={() => onPositionChange(option.value)}
+                  >
+                     <span aria-hidden='true'>{option.symbol}</span>
+                  </button>
+               );
+            })}
          </div>
       </fieldset>
 

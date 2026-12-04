@@ -201,6 +201,11 @@
   color: #ffffff;
 }
 
+.modal-lab-position-grid button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 .modal-lab-toggles {
   display: grid;
   gap: 0.55rem;

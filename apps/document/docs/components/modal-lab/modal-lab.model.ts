@@ -91,6 +91,22 @@ export const getRecommendedPosition = (preset: LabPreset): ModalPosition => {
    }
 };
 
+// A drawer slides from a side edge and a sheet from the top or bottom edge, so
+// only positions touching that edge look right.
+export const isPositionSupported = (
+   preset: LabPreset,
+   position: ModalPosition,
+): boolean => {
+   switch (preset) {
+      case 'drawer':
+         return position.endsWith('left') || position.endsWith('right');
+      case 'sheet':
+         return position.startsWith('top') || position.startsWith('bottom');
+      default:
+         return true;
+   }
+};
+
 export const appendLabEvent = (
    events: LabEvent[],
    message: string,
