@@ -1,6 +1,9 @@
 :where(.react-motion-modal__root) {
    position: fixed;
    inset: 0;
+   /* Off-screen dialogs must not give a custom portal root anything to scroll
+      while they travel. `clip`, unlike `hidden`, is not scrollable at all. */
+   overflow: clip;
 }
 
 :where(.react-motion-modal__backdrop) {
@@ -42,10 +45,12 @@
    right: 0;
 }
 
+/* Centering uses the `translate` property so it composes with motion, which
+   owns `transform` on the same element. */
 :where(.react-motion-modal__body--top-center) {
    top: 0;
    left: 50%;
-   transform: translateX(-50%);
+   translate: -50% 0;
 }
 
 :where(.react-motion-modal__body--bottom) {
@@ -68,7 +73,7 @@
 :where(.react-motion-modal__body--bottom-center) {
    bottom: 0;
    left: 50%;
-   transform: translateX(-50%);
+   translate: -50% 0;
 }
 
 :where(.react-motion-modal__body--left) {
@@ -86,7 +91,7 @@
 :where(.react-motion-modal__body--center) {
    top: 50%;
    left: 50%;
-   transform: translate(-50%, -50%);
+   translate: -50% -50%;
 }
 
 :where(.react-motion-modal__body--center-full) {

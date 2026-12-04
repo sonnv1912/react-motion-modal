@@ -9,7 +9,9 @@ const FOCUSABLE_SELECTOR = [
 
 /**
  * Returns whether an element currently participates in focus navigation:
- * rendered, visible, and outside any inert subtree.
+ * rendered, visible, and outside any inert subtree. Opacity is deliberately
+ * ignored: browsers keep transparent elements focusable, and a dialog is
+ * still transparent at the moment its enter animation starts.
  */
 const isFocusableCandidate = (element: HTMLElement): boolean => {
    if (element.closest('[inert]')) {
@@ -17,10 +19,7 @@ const isFocusableCandidate = (element: HTMLElement): boolean => {
    }
 
    if (typeof element.checkVisibility === 'function') {
-      return element.checkVisibility({
-         checkOpacity: true,
-         checkVisibilityCSS: true,
-      });
+      return element.checkVisibility({ checkVisibilityCSS: true });
    }
 
    return element.getClientRects().length > 0;

@@ -126,7 +126,9 @@ describe('ModalProvider multi-provider coordination', () => {
          second.system.cancel();
          await nextFrame();
       });
-      expect(document.body.style.overflow).toBe('auto');
+      await vi.waitFor(() => {
+         expect(document.body.style.overflow).toBe('auto');
+      });
    });
 
    it('restores the original overflow regardless of the closing order', async () => {
@@ -151,7 +153,9 @@ describe('ModalProvider multi-provider coordination', () => {
          first.system.cancel();
          await nextFrame();
       });
-      expect(document.body.style.overflow).toBe('scroll');
+      await vi.waitFor(() => {
+         expect(document.body.style.overflow).toBe('scroll');
+      });
    });
 
    it('routes a single Escape to the most recently opened provider only', async () => {
@@ -506,7 +510,9 @@ describe('ModalProvider multi-provider coordination', () => {
          status: 'cancelled',
          reason: 'escape',
       });
-      expect(document.body.style.overflow).toBe('auto');
+      await vi.waitFor(() => {
+         expect(document.body.style.overflow).toBe('auto');
+      });
    });
 
    it('cancels every system exactly once on history navigation', async () => {
@@ -535,7 +541,9 @@ describe('ModalProvider multi-provider coordination', () => {
          status: 'cancelled',
          reason: 'programmatic',
       });
-      expect(document.body.style.overflow).toBe('');
+      await vi.waitFor(() => {
+         expect(document.body.style.overflow).toBe('');
+      });
    });
 
    it('survives a Strict Mode remount without cancelling pending flows', async () => {
@@ -560,7 +568,9 @@ describe('ModalProvider multi-provider coordination', () => {
          status: 'cancelled',
          reason: 'programmatic',
       });
-      expect(document.body.style.overflow).toBe('auto');
+      await vi.waitFor(() => {
+         expect(document.body.style.overflow).toBe('auto');
+      });
    });
 
    it('moves the portal without breaking the scroll lock', async () => {
@@ -648,7 +658,9 @@ describe('ModalProvider multi-provider coordination', () => {
             status: 'cancelled',
             reason: 'escape',
          });
-         expect(iframeDoc.body.style.overflow).toBe('scroll');
+         await vi.waitFor(() => {
+            expect(iframeDoc.body.style.overflow).toBe('scroll');
+         });
       } finally {
          act(() => root.unmount());
          host.remove();
@@ -680,7 +692,9 @@ describe('ModalProvider multi-provider coordination', () => {
          second.system.cancel();
          await nextFrame();
       });
-      expect(document.body.style.overscrollBehavior).toBe('contain');
+      await vi.waitFor(() => {
+         expect(document.body.style.overscrollBehavior).toBe('contain');
+      });
    });
 
    it('contains dialog overscroll so inner scrolling does not chain', async () => {

@@ -59,8 +59,6 @@ export const Modal = ({ data, index, isActive, defaultOptions }: Props) => {
          style={{
             zIndex: MODAL_Z_INDEX + index,
             pointerEvents: isInteractive ? undefined : 'none',
-            backdropFilter: options.blur ? 'blur(8px)' : undefined,
-            WebkitBackdropFilter: options.blur ? 'blur(8px)' : undefined,
          }}
       >
          <motion.div
@@ -74,6 +72,9 @@ export const Modal = ({ data, index, isActive, defaultOptions }: Props) => {
             exit={backdropMotion?.exit ?? { opacity: 0 }}
             style={{
                zIndex: MODAL_Z_INDEX + index,
+               // Lives on the backdrop so the blur fades with its opacity.
+               backdropFilter: options.blur ? 'blur(8px)' : undefined,
+               WebkitBackdropFilter: options.blur ? 'blur(8px)' : undefined,
                ...options.backdrop?.style,
             }}
             onClick={() => {
@@ -83,8 +84,13 @@ export const Modal = ({ data, index, isActive, defaultOptions }: Props) => {
             }}
          />
 
-         <div
+         {/* The dialog box itself animates: moving an inner wrapper would clip
+             it against this scroll container and add temporary overflow. */}
+         <motion.div
             role='dialog'
+            initial={contentMotion?.initial}
+            animate={contentMotion?.animate}
+            exit={contentMotion?.exit}
             aria-modal={isInteractive ? 'true' : undefined}
             aria-hidden={isInteractive ? undefined : true}
             aria-label={
@@ -110,19 +116,14 @@ export const Modal = ({ data, index, isActive, defaultOptions }: Props) => {
             }}
             onClick={(event) => event.stopPropagation()}
          >
-            <motion.div
-               className='react-motion-modal__content'
-               initial={contentMotion?.initial}
-               animate={contentMotion?.animate}
-               exit={contentMotion?.exit}
-            >
+            <div className='react-motion-modal__content'>
                <Body
                   input={data.input}
                   resolve={data.resolve}
                   cancel={(reason) => data.cancel(reason)}
                />
-            </motion.div>
-         </div>
+            </div>
+         </motion.div>
       </motion.div>
    );
 };

@@ -10,7 +10,7 @@ import {
 import { getFocusableElements, trapFocus } from '@utils/focus';
 import { mergeModalOptions } from '@utils/modal-options';
 import { AnimatePresence } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from 'zustand/react';
 import {
@@ -66,6 +66,27 @@ export const ModalProvider = <Registry extends ModalRegistry>({
    const previousIdsRef = useRef<string[]>([]);
    const hasOpenModals = activeModals.length > 0;
    const doc = portalRoot?.ownerDocument ?? null;
+   // The scroll lock outlives the last open modal until its exit animation is
+   // done: returning the scrollbar earlier would resize the viewport under it.
+   const [isScrollLocked, setScrollLocked] = useState(hasOpenModals);
+
+   if (hasOpenModals && !isScrollLocked) {
+      setScrollLocked(true);
+   }
+
+   const unlockWhenEmpty = useCallback(() => {
+      if (store.getState().activeModals.length === 0) {
+         setScrollLocked(false);
+      }
+   }, [store]);
+
+   // A moved portal remounts the presence tree, which drops pending exits
+   // without ever reporting them complete.
+   useEffect(() => {
+      if (portalRoot) {
+         unlockWhenEmpty();
+      }
+   }, [portalRoot, unlockWhenEmpty]);
 
    useEffect(() => {
       setPortalRoot(requestedPortalRoot ?? document.body);
@@ -201,7 +222,7 @@ export const ModalProvider = <Registry extends ModalRegistry>({
    }, [active, defaultOptions, doc, hasOpenModals]);
 
    useEffect(() => {
-      if (!doc || !hasOpenModals) {
+      if (!doc || !isScrollLocked) {
          return;
       }
 
@@ -209,7 +230,7 @@ export const ModalProvider = <Registry extends ModalRegistry>({
       acquireScrollLock(doc, token);
 
       return () => releaseScrollLock(doc, token);
-   }, [doc, hasOpenModals]);
+   }, [doc, isScrollLocked]);
 
    useEffect(() => {
       if (!doc || !portalRoot) {
@@ -289,7 +310,11 @@ export const ModalProvider = <Registry extends ModalRegistry>({
 
    return createPortal(
       <div className='react-motion-modal' ref={containerRef}>
-         <AnimatePresence initial={true} mode='sync'>
+         <AnimatePresence
+            initial={true}
+            mode='sync'
+            onExitComplete={unlockWhenEmpty}
+         >
             {activeModals.map((item, index) => (
                <Modal
                   key={item.id}

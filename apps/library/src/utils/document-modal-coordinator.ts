@@ -16,6 +16,8 @@ type ScrollLock = {
       overflow: string;
       overscrollBehavior: string;
    };
+   /** Inline root padding to restore, or null when it was left untouched. */
+   initialRootPadding: string | null;
 };
 
 type KeyboardOwner = {
@@ -43,6 +45,33 @@ const getCoordinator = (doc: Document): DocumentModalCoordinator => {
 };
 
 /**
+ * Hides body overflow and, when that removes a space-taking scrollbar, pads
+ * the root by the freed width so the page does not shift sideways. The width is
+ * measured rather than assumed: overlay scrollbars and reserved gutters free
+ * nothing. `offsetWidth` is used because Chromium's root `clientWidth` grows
+ * even with a stable gutter. Padding the root, not the body, also keeps
+ * centered bodies in place.
+ */
+const hideBodyOverflow = (doc: Document): string | null => {
+   const root = doc.documentElement;
+   const widthBefore = root.offsetWidth;
+   doc.body.style.overflow = 'hidden';
+   const freedWidth = root.offsetWidth - widthBefore;
+   const view = doc.defaultView;
+
+   if (freedWidth <= 0 || !view) {
+      return null;
+   }
+
+   const inlinePadding = root.style.paddingRight;
+   const padding =
+      Number.parseFloat(view.getComputedStyle(root).paddingRight) || 0;
+   root.style.paddingRight = `${padding + freedWidth}px`;
+
+   return inlinePadding;
+};
+
+/**
  * Locks body scroll for `token`. The inline overflow and overscroll-behavior
  * values seen on the first lock are remembered and restored once the last
  * token is released, so stacked providers can close in any order. The
@@ -53,14 +82,15 @@ export const acquireScrollLock = (doc: Document, token: object): void => {
    const coordinator = getCoordinator(doc);
 
    if (!coordinator.scrollLock) {
+      const initialStyles = {
+         overflow: doc.body.style.overflow,
+         overscrollBehavior: doc.body.style.overscrollBehavior,
+      };
       coordinator.scrollLock = {
          tokens: new Set([token]),
-         initialStyles: {
-            overflow: doc.body.style.overflow,
-            overscrollBehavior: doc.body.style.overscrollBehavior,
-         },
+         initialStyles,
+         initialRootPadding: hideBodyOverflow(doc),
       };
-      doc.body.style.overflow = 'hidden';
       doc.body.style.overscrollBehavior = 'none';
       return;
    }
@@ -87,6 +117,10 @@ export const releaseScrollLock = (doc: Document, token: object): void => {
       doc.body.style.overflow = scrollLock.initialStyles.overflow;
       doc.body.style.overscrollBehavior =
          scrollLock.initialStyles.overscrollBehavior;
+
+      if (scrollLock.initialRootPadding !== null) {
+         doc.documentElement.style.paddingRight = scrollLock.initialRootPadding;
+      }
    }
 };
 
