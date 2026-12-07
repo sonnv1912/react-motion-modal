@@ -1,7 +1,7 @@
 import { MODAL_POSITIONS, MODAL_Z_INDEX } from '@configs/constant';
 import { joinClassName } from '@utils/class-name';
 import { getModalBodyPositionClassName } from '@utils/modal';
-import { mergeModalOptions } from '@utils/modal-options';
+import { useModalOptions } from '@utils/use-modal-options';
 import { motion, useIsPresent, useReducedMotion } from 'motion/react';
 import type { ActiveModalInstance } from '../system/modal-system';
 import type { ModalOpenOptions } from '../types/modal-system';
@@ -11,6 +11,7 @@ type Props = {
    index: number;
    isActive: boolean;
    defaultOptions?: ModalOpenOptions;
+   view: Window | null;
 };
 
 const reducedMotion = {
@@ -19,26 +20,18 @@ const reducedMotion = {
    exit: { opacity: 1, transition: { duration: 0 } },
 };
 
-export const Modal = ({ data, index, isActive, defaultOptions }: Props) => {
+export const Modal = ({
+   data,
+   index,
+   isActive,
+   defaultOptions,
+   view,
+}: Props) => {
    const shouldReduceMotion = useReducedMotion();
    const isPresent = useIsPresent();
    const isInteractive = isActive && isPresent;
-   const {
-      component: Body,
-      defaultOptions: definitionOptions,
-      preset,
-   } = data.definition;
-   const options = mergeModalOptions(
-      defaultOptions,
-      preset
-         ? {
-              position: preset.position,
-              motion: preset.motion,
-           }
-         : undefined,
-      definitionOptions,
-      data.options,
-   );
+   const { component: Body } = data.definition;
+   const options = useModalOptions(data, defaultOptions, view);
    const position = options.position ?? MODAL_POSITIONS.CENTER;
    const closeOnClickOutside = options.closeOnClickOutside ?? true;
    const contentMotion = shouldReduceMotion

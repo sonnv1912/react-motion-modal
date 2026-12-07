@@ -33,6 +33,20 @@ motionPresets.sheet({ edge: 'top' });
 
 Pins the body to a vertical edge and slides it on the y-axis.
 
+## Different placement on small screens
+
+A preset is also a valid breakpoint override, which turns a dialog into a bottom
+sheet on phones:
+
+```ts
+<ModalProvider
+  system={modals}
+  defaultOptions={{ responsive: { 640: motionPresets.sheet() } }}
+/>
+```
+
+See [Responsive options](../api/modal-contracts#responsive-options).
+
 ## Custom motion
 
 Use a preset as the default, then override motion for one invocation:

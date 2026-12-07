@@ -57,6 +57,7 @@ Cancellation is normal control flow and never rejects the promise.
 | `backdrop` | Backdrop `className` and inline `style` |
 | `body` | Body wrapper `className` and inline `style` |
 | `blur` | Enables an 8px backdrop filter that fades with the backdrop |
+| `responsive` | Overrides keyed by breakpoint, for narrower viewports |
 
 Options merge in this order:
 
@@ -64,3 +65,31 @@ Options merge in this order:
 2. motion preset
 3. definition `defaultOptions`
 4. per-open options
+
+## Responsive options
+
+`responsive` maps a breakpoint in pixels to any other `ModalOpenOptions`. A
+breakpoint applies while the viewport is **narrower** than it, so the base
+options describe wide screens and breakpoints adjust them downwards.
+
+```ts
+modals.open('confirm', input, {
+  responsive: {
+    1024: { blur: false },
+    640: { ...motionPresets.sheet(), closeOnClickOutside: false },
+  },
+});
+```
+
+At 800px only `1024` applies. At 375px both do, and `640` wins where they set
+the same option.
+
+- Breakpoint overrides apply after all four sources above are merged, so a
+  breakpoint on `ModalProvider` can change a preset's placement. It also takes
+  precedence over a base option passed to `open()`.
+- The same breakpoint from several sources is merged in the order above.
+- `backdrop` and `body` styles merge with the base styles; other options,
+  including `motion`, are replaced.
+- Changing `position` does not change `motion`. Spread a preset to switch both.
+- Open modals update when the viewport crosses a breakpoint. The viewport is
+  that of the document the provider portals into.

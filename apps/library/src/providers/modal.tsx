@@ -8,7 +8,7 @@ import {
    releaseScrollLock,
 } from '@utils/document-modal-coordinator';
 import { getFocusableElements, trapFocus } from '@utils/focus';
-import { mergeModalOptions } from '@utils/modal-options';
+import { useModalOptions } from '@utils/use-modal-options';
 import { AnimatePresence } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -66,6 +66,9 @@ export const ModalProvider = <Registry extends ModalRegistry>({
    const previousIdsRef = useRef<string[]>([]);
    const hasOpenModals = activeModals.length > 0;
    const doc = portalRoot?.ownerDocument ?? null;
+   const view = doc?.defaultView ?? null;
+   const closeOnPressEsc =
+      useModalOptions(active, defaultOptions, view).closeOnPressEsc ?? true;
    // The scroll lock outlives the last open modal until its exit animation is
    // done: returning the scrollbar earlier would resize the viewport under it.
    const [isScrollLocked, setScrollLocked] = useState(hasOpenModals);
@@ -118,24 +121,11 @@ export const ModalProvider = <Registry extends ModalRegistry>({
       }
 
       const token = coordinatorTokenRef.current;
-      const view = doc.defaultView;
 
       if (!view) {
          return;
       }
 
-      const options = mergeModalOptions(
-         defaultOptions,
-         active?.definition.preset
-            ? {
-                 position: active.definition.preset.position,
-                 motion: active.definition.preset.motion,
-              }
-            : undefined,
-         active?.definition.defaultOptions,
-         active?.options,
-      );
-      const closeOnPressEsc = options.closeOnPressEsc ?? true;
       const dialogFor = (id: string) =>
          containerRef.current?.querySelector<HTMLElement>(
             `[data-modal-id="${id}"]`,
@@ -219,7 +209,7 @@ export const ModalProvider = <Registry extends ModalRegistry>({
          doc.removeEventListener('focusin', onFocusIn);
          doc.removeEventListener('touchmove', onTouchMove);
       };
-   }, [active, defaultOptions, doc, hasOpenModals]);
+   }, [active, closeOnPressEsc, doc, hasOpenModals, view]);
 
    useEffect(() => {
       if (!doc || !isScrollLocked) {
@@ -322,6 +312,7 @@ export const ModalProvider = <Registry extends ModalRegistry>({
                   index={index}
                   isActive={active?.id === item.id}
                   defaultOptions={defaultOptions}
+                  view={view}
                />
             ))}
          </AnimatePresence>
