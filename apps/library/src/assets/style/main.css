@@ -94,6 +94,20 @@
    translate: -50% -50%;
 }
 
+/* `left: 50%` gives a shrink-to-fit box only half of the viewport, which
+   squeezes content on phones. The negative margin hands narrow screens all but
+   a 1rem gutter per side. A `max-width` would instead clip fixed-size content
+   wider than that, which may still use the whole viewport. */
+@media (max-width: 639.98px) {
+   :where(
+      .react-motion-modal__body--center,
+      .react-motion-modal__body--top-center,
+      .react-motion-modal__body--bottom-center
+   ) {
+      margin-right: calc(2rem - 50%);
+   }
+}
+
 :where(.react-motion-modal__body--center-full) {
    top: 0;
    right: 0;

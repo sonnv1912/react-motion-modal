@@ -77,6 +77,18 @@ if (outcome.status === 'resolved' && outcome.value) {
 
 Policies are `stack` (default), `replace`, and `singleton`.
 
+## Responsive options
+
+Keys are breakpoints in pixels; each applies while the viewport is narrower.
+
+```ts
+modals.open('confirm', input, {
+  responsive: {
+    640: { ...motionPresets.sheet(), closeOnClickOutside: false },
+  },
+});
+```
+
 The stylesheet contains structural layout only. Applications own all visual
 styling.
 

@@ -47,6 +47,15 @@ export type ModalOpenOptions = {
    body?: ModalSlotOptions;
    blur?: boolean;
    motion?: ModalMotion;
+   responsive?: ModalResponsiveOptions;
+};
+
+/**
+ * Overrides keyed by breakpoint in pixels. `640` applies while the viewport is
+ * narrower than 640px; when several match, the smaller breakpoint wins.
+ */
+export type ModalResponsiveOptions = {
+   [breakpoint: number]: Omit<ModalOpenOptions, 'responsive'>;
 };
 
 export type ModalRenderProps<Input, Result> = {

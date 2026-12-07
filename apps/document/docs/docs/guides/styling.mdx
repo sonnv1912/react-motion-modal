@@ -9,6 +9,25 @@ The package is headless. Its stylesheet provides structural positioning,
 viewport bounds, overflow handling, and stacking, but no modal surface,
 backdrop color, padding, shadow, or typography.
 
+## Width on small screens
+
+Below 640px, `center`, `top-center` and `bottom-center` dialogs grow with their
+content up to the viewport width minus 16px on each side. Content with a fixed
+width larger than that keeps its width, up to the full viewport. Set `width` on
+`body` to choose your own:
+
+```tsx
+<ModalProvider
+  system={modals}
+  defaultOptions={{
+    responsive: { 640: { body: { style: { width: '100%' } } } },
+  }}
+/>
+```
+
+The default relies on the dialog's `margin-right`, so a `margin` set on `body`
+below 640px replaces it; set `width` there as well.
+
 ## Add application defaults
 
 ```tsx

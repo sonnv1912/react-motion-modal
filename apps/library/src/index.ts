@@ -25,6 +25,7 @@ export type {
    ModalPolicy,
    ModalRegistry,
    ModalRenderProps,
+   ModalResponsiveOptions,
    ModalResult,
    ModalSlotOptions,
    ModalSystem,

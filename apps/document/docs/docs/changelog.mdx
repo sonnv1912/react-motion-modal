@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- `responsive` option with per-breakpoint overrides, and the
+  `ModalResponsiveOptions` type.
+
+### Fixed
+
+- Below 640px, `center`, `top-center` and `bottom-center` dialogs are no longer
+  limited to half of the viewport. Dialogs holding fluid content such as text
+  are now wider on phones.
+
 ## 2.1.0 · 2026-12-04
 
 ### Fixed

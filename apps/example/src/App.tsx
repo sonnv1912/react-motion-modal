@@ -31,6 +31,7 @@ const Card = ({ children }: { children: ReactNode }) => (
       style={{
          background: '#fff',
          borderRadius: 12,
+         boxSizing: 'border-box',
          padding: 20,
          width: 'min(360px, calc(100vw - 32px))',
          boxShadow: '0 12px 32px rgba(0,0,0,0.25)',
