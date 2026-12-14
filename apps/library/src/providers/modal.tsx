@@ -8,6 +8,7 @@ import {
    releaseScrollLock,
 } from '@utils/document-modal-coordinator';
 import { getFocusableElements, trapFocus } from '@utils/focus';
+import { findScroller, isAboveStack } from '@utils/overlay';
 import { useModalOptions } from '@utils/use-modal-options';
 import { AnimatePresence } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -141,12 +142,21 @@ export const ModalProvider = <Registry extends ModalRegistry>({
             return;
          }
 
+         const container = containerRef.current;
+         const focused = doc.activeElement;
+
+         // An overlay with focus keeps its own Tab order.
+         if (container && focused && isAboveStack(container, focused)) {
+            return;
+         }
+
          trapFocus(dialogFor(active?.id ?? ''), event);
       };
 
       // Focus that escapes the interactive stack programmatically (consumer
       // code focusing background elements) is pulled back into the top
-      // dialog, restoring the element the user last focused inside it.
+      // dialog, restoring the element the user last focused inside it. Overlays
+      // portalled above the dialogs keep the focus they receive.
       const onFocusIn = (event: FocusEvent) => {
          const container = containerRef.current;
          const target = event.target as Node | null;
@@ -162,6 +172,14 @@ export const ModalProvider = <Registry extends ModalRegistry>({
          }
 
          if (!hasKeyboardOwnership(doc, token) || !active) {
+            return;
+         }
+
+         // Not `instanceof`: a portal inside an iframe has its own globals.
+         if (
+            target?.nodeType === Node.ELEMENT_NODE &&
+            isAboveStack(container, target as Element)
+         ) {
             return;
          }
 
@@ -186,7 +204,8 @@ export const ModalProvider = <Registry extends ModalRegistry>({
 
       // iOS Safari scrolls the locked body on touch drags; cancel touches
       // that start outside this provider's stack while it owns interaction.
-      // Touches inside the dialog keep scrolling its own content.
+      // Touches inside the dialog, or inside a scrollable overlay above it,
+      // keep scrolling that content.
       const onTouchMove = (event: TouchEvent) => {
          if (!hasKeyboardOwnership(doc, token) || !event.cancelable) {
             return;
@@ -195,6 +214,12 @@ export const ModalProvider = <Registry extends ModalRegistry>({
          const container = containerRef.current;
 
          if (container && event.composedPath().includes(container)) {
+            return;
+         }
+
+         const scroller = findScroller(event.composedPath()[0] as Element);
+
+         if (container && scroller && isAboveStack(container, scroller)) {
             return;
          }
 
