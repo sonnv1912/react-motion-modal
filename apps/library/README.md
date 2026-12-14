@@ -72,7 +72,9 @@ if (outcome.status === 'resolved' && outcome.value) {
 - `system.cancel()` cancels the active modal.
 - `system.cancelAll()` cancels the full stack.
 - `ModalProvider` handles portal rendering, focus, Escape, backdrop
-  cancellation, scroll lock, and provider cleanup.
+  cancellation, scroll lock, and provider cleanup. Content portalled outside
+  the dialog but painted above it, such as dropdowns, date pickers and
+  popovers, keeps its focus, Tab order and touch scrolling.
 - `motionPresets.dialog()`, `.drawer()`, and `.sheet()` provide headless motion.
 
 Policies are `stack` (default), `replace`, and `singleton`.
